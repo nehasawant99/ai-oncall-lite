@@ -13,7 +13,12 @@ Lightweight Python (`FastAPI` + `SQLite`) incident triage service that ingests e
 ## Benchmark summary:
 <img width="671" height="259" alt="Screenshot 2026-12-06 at 1 05 50 PM" src="https://github.com/user-attachments/assets/09f86248-555c-43bf-ae0e-1a3c7655ef90" />
 
-
+## Quickstart
+1. Create a virtual environment and install dependencies:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install fastapi uvicorn httpx
 
 
 ## Project Structure
@@ -25,5 +30,6 @@ ai-oncall-lite/
 ├── test_incidents.py    # Benchmark runner for accuracy and latency metrics
 ├── .gitignore           # Ignores .venv/, incidents.db, and cache files
 └── README.md            # Project documentation
+
 
 
