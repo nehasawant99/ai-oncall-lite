@@ -133,7 +133,6 @@ Create a `.env` file in the project root:
 
 ```env
 OLOSTEP_API_KEY=your_olostep_api_key
-GEMINI_API_KEY=your_gemini_api_key
 ```
 
 Both integrations are optional. Gemini enables AI-assisted triage, while Olostep enables runbook search enrichment. The rule-based fallback supports incident analysis without Gemini.
