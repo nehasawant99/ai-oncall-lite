@@ -1,5 +1,7 @@
 .venv/
-incidents.db
+venv/
 __pycache__/
-*.pyc
-summary/
+*.py[cod]
+*.db
+*.sqlite3
+.DS_Store
