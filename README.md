@@ -34,6 +34,9 @@ It helps engineers move from raw logs to structured incident information, sugges
 - **Interactive Dashboard:** Displays incident summaries, severity, suggested fixes, execution steps, and runbook links.
 - **Benchmark Testing:** Measures root-cause accuracy, average triage latency, remediation classification, and runbook enrichment coverage.
 
+## Dashboard AI On-Call Engineer Lite:
+<img width="1466" height="804" alt="Screenshot 2026-12-06 at 2 30 48 PM" src="https://github.com/user-attachments/assets/459a4fc1-0bc6-4a57-8d23-ab237675aebe" />
+
 ## How It Works
 
 ```text
@@ -118,4 +121,79 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3
+### 3. Install dependencies
+
+```bash
+pip install fastapi uvicorn httpx pydantic
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+OLOSTEP_API_KEY=your_olostep_api_key
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Both integrations are optional. Gemini enables AI-assisted triage, while Olostep enables runbook search enrichment. The rule-based fallback supports incident analysis without Gemini.
+
+**Keep your `.env` file private. Never commit API keys to GitHub.**
+
+### 5. Start the application
+
+```bash
+python3 -m uvicorn app:app --reload
+```
+
+Open the dashboard:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 6. Check application health
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+### 7. Run the benchmark
+
+Keep the application running and open another terminal:
+
+```bash
+source .venv/bin/activate
+python3 test_incidents.py
+```
+
+The benchmark evaluates incident classification, triage latency, remediation safety decisions, and runbook enrichment coverage.
+
+## API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Open incident dashboard |
+| POST | `/triage` | Analyze and register an incident |
+| GET | `/incidents` | Retrieve stored incidents |
+| GET | `/health` | Check application and database health |
+
+## Future Improvements
+
+- Add interactive approval and incident resolution actions.
+- Implement alert deduplication and rate limiting.
+- Add severity-based filtering and pagination.
+- Separate database operations into a dedicated repository layer.
+- Expand automated tests for API responses, database persistence, and fallback scenarios.
+
+## Hackathon Project
+
+**Event:** Homingo Hack Days
+
+**Project:** AI On-Call Engineer Lite
+
+The project explores how AI-assisted analysis, rule-based detection, and runbook search can make incident investigation more structured and accessible.
+
+---
+
+**Built with Python, FastAPI, SQLite, and AI-assisted tooling.**
