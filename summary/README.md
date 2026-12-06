@@ -4,7 +4,7 @@ Lightweight incident triage service and Bootstrap 5 dashboard for **Homingo Edit
 
 ## Demo & Dashboard Preview
 <!-- Paste your dashboard screenshot here (e.g., ![AI On-Call Engineer Lite Dashboard](Screenshot 2026-11-25 at 7.21.13 PM.png)) -->
-![Summary and Benchmarks](image.png)
+Details: ![Benchmark summary](<Screenshot 2026-12-06 at 1.05.50 PM.png>)
 
 ## Problem & Solution
 * **Problem:** During outages, manually reading noisy logs slows down response—while unguarded auto-remediation scripts can accidentally break live services or make unwanted changes.
