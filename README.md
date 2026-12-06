@@ -1,99 +1,121 @@
-```markdown
-# AI On-Call Engineer Lite **Homingo Hack Days** hackathon**
+# AI On-Call Engineer Lite
 
-Lightweight incident triage and runbook enrichment service built with **FastAPI**, **SQLite (WAL mode)**, **Bootstrap 5**, and **Olostep Search API** (with optional **Gemini** LLM triage and deterministic rule-based fallback) for **Homingo Hack Days**.
+**An AI-assisted incident triage and runbook enrichment tool built for Homingo Hack Days.**
 
----
-
-## Problem
-
-During production incidents, on-call engineers spend valuable time parsing noisy logs, identifying root causes, checking whether a remediation is safe to automate or requires human approval, and searching for relevant runbooks under pressure. Heavyweight incident platforms often require complex infrastructure or fail when external APIs are unavailable.
-
-## Solution
-
-**AI On-Call Engineer Lite** provides a fast, self-contained incident triage pipeline and web dashboard that:
-
-- Analyzes raw incident logs via Gemini (`gemini-2.5-flash` when `GEMINI_API_KEY` is set) with a deterministic rule-based fallback across common operational failures (port conflicts, SQLite lock contention, SSH brute-force spikes, JWT/auth issues, upstream timeouts, OOM kills, missing environment variables, expired TLS certificates, disk exhaustion, and invalid SQL column errors).
-- Evaluates remediation safety (`verified_safe_fix` vs. `needs_human_approval`) to enforce human approval gates on higher-risk actions.
-- Enriches incidents with live runbook links via the **Olostep Search API** (`https://api.olostep.com/v1/searches`) when `OLOSTEP_API_KEY` is configured in `.env`, while degrading gracefully when offline or without keys.
-- Tracks a structured 3-step execution pipeline (`1. inspect_logs`, `2. lookup_runbooks`, `3. apply_fix`) and persists incidents in SQLite with `WAL` journal mode enabled.
+AI On-Call Engineer Lite helps on-call engineers understand operational incidents faster by analyzing logs, identifying possible root causes, suggesting remediation steps, and finding relevant runbooks — all through a lightweight web dashboard.
 
 ---
 
-## What Is Working Now
+## The Problem
 
-- **Incident Triage & Persistence (`POST /triage`, `GET /incidents`):** Classifies logs, records severity (`P1`/`P2`), proposes fixes, generates structured `tool_steps` and `runbook_links`, and stores incidents in `incidents.db`.
-- **Olostep Runbook Enrichment:** Automatically loads `OLOSTEP_API_KEY` from `.env` on startup without extra dotenv dependencies and attaches runbook reference links when available.
-- **Health & Database Concurrency (`GET /health`):** Verifies SQLite connectivity with `PRAGMA journal_mode=WAL;` and `PRAGMA busy_timeout=5000;` and reports key configuration flags.
-- **Interactive Dashboard (`/`):** Displays summary metrics (**Total Incidents**, **Safe Auto-Fixes**, **Avg Triage Time**), live incident simulation, custom log submission, status filters (**All**, **Safe Auto-Fix**, **Needs Approval**), tool pipeline steps, and clickable runbook links.
-- **Benchmark Harness (`test_incidents.py`):** Runs batch log cases from `sample_logs.jsonl` and reports root-cause accuracy, average latency, safe auto-fix vs. human escalation counts, and Olostep enrichment coverage.
+When production systems fail, on-call engineers often need to:
 
----
+- Investigate large amounts of application logs.
+- Identify the possible root cause of an incident.
+- Find relevant troubleshooting documentation.
+- Decide whether a fix is safe to automate or needs human approval.
+
+These steps can consume valuable time, especially during critical incidents or when external services are unavailable.
+
+## Our Solution
+
+**AI On-Call Engineer Lite** provides a lightweight incident investigation workflow that combines AI-assisted analysis with deterministic rule-based detection.
+
+It helps engineers move from raw logs to structured incident information, suggested fixes, and relevant runbook references.
+
+## Key Features
+
+- **AI-Assisted Incident Triage:** Uses Gemini (`gemini-2.5-flash`) for log analysis when an API key is configured.
+- **Rule-Based Fallback:** Continues to identify common operational failures when AI services are unavailable.
+- **Root Cause Identification:** Handles scenarios such as port conflicts, SQLite locks, SSH brute-force spikes, authentication failures, upstream timeouts, OOM kills, missing environment variables, expired TLS certificates, disk exhaustion, and SQL errors.
+- **Remediation Safety Checks:** Classifies proposed actions as `verified_safe_fix` or `needs_human_approval`.
+- **Runbook Enrichment:** Uses the Olostep Search API to find relevant troubleshooting references.
+- **Incident History:** Stores incident details in SQLite with WAL mode enabled.
+- **Interactive Dashboard:** Displays incident summaries, severity, suggested fixes, execution steps, and runbook links.
+- **Benchmark Testing:** Measures root-cause accuracy, average triage latency, remediation classification, and runbook enrichment coverage.
+
+## How It Works
+
+```text
+       Raw Incident Logs
+               |
+               v
+        Log Analysis
+               |
+               v
+       Root Cause Detection
+        /             \
+       v               v
+  Gemini AI       Rule-Based
+  (Optional)       Fallback
+        \             /
+         v           v
+        Incident Triage
+               |
+               v
+       Runbook Enrichment
+               |
+               v
+       Remediation Safety
+         /           \
+        v             v
+   Safe Fix       Human Approval
+               |
+               v
+       Save Incident in SQLite
+               |
+               v
+        Dashboard Display
+```
+
+The service organizes the investigation into three pipeline steps:
+
+1. `inspect_logs` – Analyze incident logs.
+2. `lookup_runbooks` – Search for relevant troubleshooting references.
+3. `apply_fix` – Represent the remediation stage with safety classification.
+
+Higher-risk actions are flagged for human approval rather than treated as automatically safe.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend development |
+| FastAPI | REST API |
+| SQLite | Incident storage |
+| SQLite WAL | Database concurrency |
+| Bootstrap 5 | Dashboard UI |
+| Gemini API | Optional AI-assisted triage |
+| Olostep Search API | Runbook enrichment |
+| HTML, CSS, JavaScript | Frontend |
 
 ## Project Structure
 
 ```text
 ai-oncall-lite/
-├── app.py              # FastAPI app, triage logic, Olostep search, SQLite WAL setup, /health, /triage, /incidents
-├── index.html          # Bootstrap 5 dark-mode incident triage dashboard
-├── test_incidents.py   # Benchmark runner against a live local server
-├── sample_logs.jsonl   # Sample incident log test cases
-├── .env                # Local environment variables (gitignored)
-└── .gitignore          # Ignores .venv/, .env, incidents.db*, __pycache__/
-
+│
+├── app.py              # FastAPI application and triage logic
+├── index.html          # Incident management dashboard
+├── test_incidents.py   # Benchmark testing script
+├── sample_logs.jsonl   # Sample incident log cases
+├── .env                # Local API configuration (not committed)
+└── .gitignore          # Excluded files and directories
 ```
 
----
+## Getting Started
 
-## Setup & Running Locally
+### 1. Clone the repository
 
-### 1. Create Virtual Environment & Install Dependencies
+```bash
+git clone https://github.com/nehasawant99/ai-oncall-lite.git
+cd ai-oncall-lite
+```
+
+### 2. Create a virtual environment
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install fastapi uvicorn httpx pydantic
-
 ```
 
-### 2. Configure `.env`
-
-Create a `.env` file in the project root (do **not** commit `.env`):
-
-```env
-OLOSTEP_API_KEY=your_olostep_api_key_here
-
-```
-
-### 3. Start the Server
-
-```bash
-source .venv/bin/activate
-python3 -m uvicorn app:app --reload
-
-```
-
-Open `http://127.0.0.1:8000` in your browser.
-
-### 4. Run Health Check & Benchmark
-
-In a second terminal with `.venv` activated:
-
-```bash
-curl -s [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
-python3 test_incidents.py
-
-```
-
----
-
-## Remaining / Future Improvements
-
-* **Interactive Approval & Resolution Actions:** Add endpoints and UI actions to approve (`needs_human_approval` -> `approved`) or mark incidents `resolved` directly from the dashboard.
-* **Alert Deduplication & Rate Limiting:** Group repeated identical alerts within a short time window and cache/throttle external search calls to reduce latency and API credit usage.
-* **Repository Layer & Filtering:** Extract SQLite queries into a dedicated storage module and add query filters (severity, status, pagination) on `GET /incidents`.
-* **Automated Test Suite:** Add standalone `pytest` / `TestClient` tests covering offline/missing-key fallbacks, schema migrations, and database persistence.
-
-```
-
-```
+### 3
