@@ -10,6 +10,11 @@ Lightweight Python (`FastAPI` + `SQLite`) incident triage service that ingests e
 
 <img width="1469" height="780" alt="image" src="https://github.com/user-attachments/assets/93aca941-105a-49dd-8135-0a8748733fb6" />
 
+## Benchmark summary:
+<img width="671" height="259" alt="Screenshot 2026-12-06 at 1 05 50 PM" src="https://github.com/user-attachments/assets/09f86248-555c-43bf-ae0e-1a3c7655ef90" />
+
+
+
 
 ## Project Structure
 ```text
