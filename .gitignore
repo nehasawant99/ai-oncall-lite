@@ -2,3 +2,4 @@
 incidents.db
 __pycache__/
 *.pyc
+summary/
